@@ -1,0 +1,111 @@
+module "frontend_security_groups" {
+  source         = "../../Modules/Terraform-Dday-Project/Ecom-security-groups"
+  project        = var.project
+  environment    = var.environment
+  sg_name        = var.frontend_sg_name
+  sg_description = var.frontend_sg_description
+  vpc_id         = local.vpc_id
+}
+
+module "bastion_security_groups" {
+  source         = "../../Modules/Terraform-Dday-Project/Ecom-security-groups"
+  project        = var.project
+  environment    = var.environment
+  sg_name        = var.bastion_sg_name
+  sg_description = var.bastion_sg_description
+  vpc_id         = local.vpc_id
+}
+
+resource "aws_security_group_rule" "bastion_laptop_access" {
+  type              = "ingress"
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
+  cidr_blocks       = [data.aws_subnet.bastion.cidr_block]
+  security_group_id = module.bastion_security_groups.sg_id
+}
+
+module "backend_alb" {
+  source         = "../../Modules/Terraform-Dday-Project/Ecom-security-groups"
+  project        = var.project
+  environment    = var.environment
+  sg_name        = var.backend_alb_sg_name
+  sg_description = var.backend_alb_sg_description
+  vpc_id         = local.vpc_id
+}
+
+module "vpn" {
+  source         = "../../Modules/Terraform-Dday-Project/Ecom-security-groups"
+  project        = var.project
+  environment    = var.environment
+  sg_name        = "vpn"
+  sg_description = "for vpn access"
+  vpc_id         = local.vpc_id
+}
+
+module "mongodb" {
+  source         = "../../Modules/Terraform-Dday-Project/Ecom-security-groups"
+  project        = var.project
+  environment    = var.environment
+  sg_name        = "mongodb"
+  sg_description = "for mongodb access"
+  vpc_id         = local.vpc_id
+}
+
+resource "aws_security_group_rule" "backend_alb_bastion_access" {
+  type              = "ingress"
+  from_port         = 80
+  to_port           = 80
+  protocol          = "tcp"
+  source_security_group_id = module.bastion_security_groups.sg_id
+  security_group_id = module.backend_alb.sg_id
+}
+
+#ports 1194, 943
+resource "aws_security_group_rule" "vpn_ssh" {
+  type              = "ingress"
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
+  cidr_blocks       = ["0.0.0.0/0"]
+  security_group_id = module.vpn.sg_id
+}
+
+resource "aws_security_group_rule" "vpn_https" {
+  type              = "ingress"
+  from_port         = 443
+  to_port           = 443
+  protocol          = "tcp"
+  cidr_blocks       = ["0.0.0.0/0"]
+  security_group_id = module.vpn.sg_id
+}
+
+resource "aws_security_group_rule" "vpn_943" {
+  type              = "ingress"
+  from_port         = 1194
+  to_port           = 1194
+  protocol          = "tcp"
+  cidr_blocks       = ["0.0.0.0/0"]
+  security_group_id = module.vpn.sg_id
+}
+
+resource "aws_security_group_rule" "backend_alb_vpn_access" {
+  type              = "ingress"
+  from_port         = 80
+  to_port           = 80
+  protocol          = "tcp"
+  source_security_group_id = module.vpn.sg_id
+  security_group_id = module.backend_alb.sg_id
+}
+
+resource "aws_security_group_rule" "mongodb_ssh" {
+  count             = length(var.mongodb_ports)
+  type              = "ingress"
+  from_port         = var.mongodb_ports[count.index]
+  to_port           = var.mongodb_ports[count.index]
+  protocol          = "tcp"
+  source_security_group_id = module.vpn.sg_id
+  security_group_id = module.mongodb.sg_id
+}
+
+

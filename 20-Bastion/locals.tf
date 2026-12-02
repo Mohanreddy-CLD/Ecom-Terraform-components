@@ -1,0 +1,12 @@
+locals {
+  bastion_sg_id     = data.aws_ssm_parameter.bastion_sg_id.value
+  bastion_subnet_id = element(split(",", data.aws_ssm_parameter.public_subnet_ids.value), 0)
+  
+
+  common_tags = {
+    Project     = var.project
+    Environment = var.environment
+    terraform   = "true"
+  }
+}
+

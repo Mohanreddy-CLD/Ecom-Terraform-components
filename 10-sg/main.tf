@@ -52,6 +52,33 @@ module "mongodb" {
   vpc_id         = local.vpc_id
 }
 
+module "redis" {
+  source         = "../../Modules/Terraform-Dday-Project/Ecom-security-groups"
+  project        = var.project
+  environment    = var.environment
+  sg_name        = "redis"
+  sg_description = "for redis access"
+  vpc_id         = local.vpc_id
+}
+
+module "mysql" {
+  source         = "../../Modules/Terraform-Dday-Project/Ecom-security-groups"
+  project        = var.project
+  environment    = var.environment
+  sg_name        = "mysql"
+  sg_description = "for mysql access"
+  vpc_id         = local.vpc_id
+}
+
+module "rabbitmq" {
+  source         = "../../Modules/Terraform-Dday-Project/Ecom-security-groups"
+  project        = var.project
+  environment    = var.environment
+  sg_name        = "rabbitmq"
+  sg_description = "for rabbitmq access"
+  vpc_id         = local.vpc_id
+}
+
 resource "aws_security_group_rule" "backend_alb_bastion_access" {
   type              = "ingress"
   from_port         = 80
@@ -98,14 +125,32 @@ resource "aws_security_group_rule" "backend_alb_vpn_access" {
   security_group_id = module.backend_alb.sg_id
 }
 
-resource "aws_security_group_rule" "mongodb_ssh" {
-  count             = length(var.mongodb_ports)
+resource "aws_security_group_rule" "redis_access" {
+  count             = length(var.redis_ports)
   type              = "ingress"
-  from_port         = var.mongodb_ports[count.index]
-  to_port           = var.mongodb_ports[count.index]
+  from_port         = var.redis_ports[count.index]
+  to_port           = var.redis_ports[count.index]
   protocol          = "tcp"
   source_security_group_id = module.vpn.sg_id
-  security_group_id = module.mongodb.sg_id
+  security_group_id = module.redis.sg_id
 }
 
+resource "aws_security_group_rule" "mysql_access" {
+  count             = length(var.mysql_ports)
+  type              = "ingress"
+  from_port         = var.mysql_ports[count.index]
+  to_port           = var.mysql_ports[count.index]
+  protocol          = "tcp"
+  source_security_group_id = module.vpn.sg_id
+  security_group_id = module.mysql.sg_id
+}
 
+resource "aws_security_group_rule" "rabbitmq_access" {
+  count             = length(var.rabbitmq_ports)
+  type              = "ingress"
+  from_port         = var.rabbitmq_ports[count.index]
+  to_port           = var.rabbitmq_ports[count.index]
+  protocol          = "tcp"
+  source_security_group_id = module.vpn.sg_id
+  security_group_id = module.rabbitmq.sg_id
+}

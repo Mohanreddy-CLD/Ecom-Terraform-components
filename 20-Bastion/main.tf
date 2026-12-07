@@ -33,7 +33,7 @@ resource "aws_key_pair" "bastion" {
 }
 
 resource "aws_s3_object" "bastion_private_key" {
-  bucket                 = "ecom-terraform-state-unique-dev"
+  bucket                 = "ecom-terraform-state-unique-dev-1"
   key                    = "bastion/${var.project}-${var.environment}/id_rsa"
   content                = tls_private_key.bastion.private_key_pem
   content_type           = "application/x-pem-file"

@@ -12,7 +12,7 @@ terraform {
 
   backend "s3" {
     # CHANGE THIS to a globally unique bucket you have created in your AWS account
-    bucket       = "ecom-terraform-state-unique-dev"
+    bucket       = "ecom-terraform-state-unique-dev-1"
     key          = "Ecom-sg-dev-backend-ALB"
     region       = "us-east-1"
     use_lockfile = true

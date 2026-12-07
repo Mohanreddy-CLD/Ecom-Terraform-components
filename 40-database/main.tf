@@ -3,6 +3,7 @@ resource "aws_instance" "mongo-db-database" {
   instance_type          = var.mongodb_instance_type
   vpc_security_group_ids = [local.mongodb_sg_id]
   subnet_id              = local.database_subnet_id
+  iam_instance_profile   =  "Terraform-ec2-role"    #"iam.user-profile-cretaed-in-IAM"
  
 
   tags = merge(
@@ -44,7 +45,7 @@ resource "aws_instance" "redis-db-database" {
   instance_type          = var.redis_instance_type
   vpc_security_group_ids = [local.redis_sg_id]
   subnet_id              = local.database_subnet_id
- 
+  iam_instance_profile   =  "Terraform-ec2-role"    #"iam.user-profile-cretaed-in-IAM"
 
   tags = merge(
     local.common_tags,
@@ -85,7 +86,7 @@ resource "aws_instance" "mysql-database" {
   instance_type          = var.mysql_instance_type
   vpc_security_group_ids = [local.mysql_sg_id]
   subnet_id              = local.database_subnet_id
- 
+  iam_instance_profile   =  "Terraform-ec2-role"    #"iam.user-profile-cretaed-in-IAM"
 
   tags = merge(
     local.common_tags,

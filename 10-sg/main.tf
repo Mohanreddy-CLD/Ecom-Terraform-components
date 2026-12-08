@@ -79,6 +79,15 @@ module "rabbitmq" {
   vpc_id         = local.vpc_id
 }
 
+module "catalogue" {
+  source         = "../../Modules/Terraform-Dday-Project/Ecom-security-groups"
+  project        = var.project
+  environment    = var.environment
+  sg_name        = "catalogue"
+  sg_description = "for catalogue access"
+  vpc_id         = local.vpc_id
+}
+
 resource "aws_security_group_rule" "backend_alb_bastion_access" {
   type              = "ingress"
   from_port         = 80
@@ -125,6 +134,8 @@ resource "aws_security_group_rule" "backend_alb_vpn_access" {
   security_group_id = module.backend_alb.sg_id
 }
 
+
+
 resource "aws_security_group_rule" "redis_access" {
   count             = length(var.redis_ports)
   type              = "ingress"
@@ -153,4 +164,49 @@ resource "aws_security_group_rule" "rabbitmq_access" {
   protocol          = "tcp"
   source_security_group_id = module.vpn.sg_id
   security_group_id = module.rabbitmq.sg_id
+}
+
+resource "aws_security_group_rule" "catalogue_backend_alb" {
+  type              = "ingress"
+  from_port         = 8080
+  to_port           = 8080
+  protocol          = "tcp"
+  source_security_group_id = module.backend_alb.sg_id
+  security_group_id = module.catalogue.sg_id
+}
+
+resource "aws_security_group_rule" "catalogue_alb_vpn_ssh" {
+  type              = "ingress"
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
+  source_security_group_id = module.vpn.sg_id
+  security_group_id = module.catalogue.sg_id
+}
+
+resource "aws_security_group_rule" "catalogue_alb_vpn_http" {
+  type              = "ingress"
+  from_port         = 8080
+  to_port           = 8080
+  protocol          = "tcp"
+  source_security_group_id = module.vpn.sg_id
+  security_group_id = module.catalogue.sg_id
+}
+
+resource "aws_security_group_rule" "catalogue_bastion" {
+  type              = "ingress"
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
+  source_security_group_id = module.bastion.sg_id
+  security_group_id = module.catalogue.sg_id
+}
+
+resource "aws_security_group_rule" "mongodb_catalogue" {
+  type              = "ingress"
+  from_port         = 27017
+  to_port           = 27017
+  protocol          = "tcp"
+  source_security_group_id = module.catalogue.sg_id
+  security_group_id = module.mongodb.sg_id
 }

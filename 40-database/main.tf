@@ -161,3 +161,60 @@ resource "terraform_data" "rabbitmq" {
     ]
   }
 }
+
+
+resource "aws_route53_record" "mongodb" {
+  zone_id = var.route53_zone_id
+  name    = "*.mongodb-dev.${zone_name}"
+  type    = "A"
+  ttl = 1
+  records = [aws_instance.mongodb.private_ip]
+
+  alias {
+    name                   = module.backend_alb.dns_name
+    zone_id                = module.backend_alb.zone_id
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "mysql" {
+  zone_id = var.route53_zone_id
+  name    = "*.mysql-dev.${zone_name}"
+  type    = "A"
+  ttl = 1
+  records = [aws_instance.mysql-database.private_ip]
+
+  alias {
+    name                   = module.backend_alb.dns_name
+    zone_id                = module.backend_alb.zone_id
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "redis" {
+  zone_id = var.route53_zone_id
+  name    = "*.redis-dev.${zone_name}"
+  type    = "A"
+  ttl = 1
+  records = [aws_instance.redis.private_ip]
+
+  alias {
+    name                   = module.backend_alb.dns_name
+    zone_id                = module.backend_alb.zone_id
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "rabbitmq" {
+  zone_id = var.route53_zone_id
+  name    = "*.rabbitmq-dev.${zone_name}"
+  type    = "A"
+  ttl = 1
+  records = [aws_instance.rabbitmq.private_ip]
+
+  alias {
+    name                   = module.backend_alb.dns_name
+    zone_id                = module.backend_alb.zone_id
+    evaluate_target_health = true
+  }
+}

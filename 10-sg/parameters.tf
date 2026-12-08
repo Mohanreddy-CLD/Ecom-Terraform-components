@@ -51,3 +51,10 @@ resource "aws_ssm_parameter" "rabbitmq_sg_id" {
   # Replace "rabbitmq" below with the exact module name from your main.tf
   value = module.rabbitmq.sg_id
 }
+
+resource "aws_ssm_parameter" "catalogue_sg_id" {
+  name  = "/${var.project}/${var.environment}/catalogue_sg_id"
+  type  = "String"
+  # Replace "catalogue" below with the exact module name from your main.tf
+  value = module.catalogue.sg_id
+}

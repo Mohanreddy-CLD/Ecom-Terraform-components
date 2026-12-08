@@ -34,7 +34,7 @@ resource "aws_lb_listener" "backend_alb_listener" {
 
 resource "aws_route53_record" "backend_alb_record" {
   zone_id = var.route53_zone_id
-  name    = "*.backend.${zone_name}"
+  name    = "*.backend-dev.${zone_name}"
   type    = "A"
 
   alias {

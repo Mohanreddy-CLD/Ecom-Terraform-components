@@ -13,3 +13,10 @@ variable "mongodb_instance_type" {
   default     = "t3.micro"
 }
 
+variable "route53_zone_id" {
+      default = "Z05496083TGA6W64AEKNJ"  # Replace with your actual Route 53 hosted zone ID
+}
+
+variable "zone_name" {
+      default = "marpukosam.xyz"  # Replace with your actual domain name
+}
